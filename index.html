@@ -94,6 +94,9 @@
   .canvas{position:relative;flex:1;min-height:170px}
   .canvas[hidden]{display:none}
   .canvas canvas{position:absolute;inset:0;width:100%;height:100%}
+  /* Appoggio invisibile per la neve: coincide con la gridline sopra gli orari. */
+  .snow-ledge{position:absolute;left:0;top:0;width:0;height:1px;pointer-events:none}
+  #chart-wrap.snow-off canvas[data-powder-snow]{display:none!important}
   .metar{
     flex:1;min-height:170px;overflow-y:auto;-webkit-overflow-scrolling:touch;
     padding:6px 2px 4px;
@@ -319,6 +322,7 @@
   <div class="legend" id="legend" hidden></div>
   <div class="canvas" id="chart-wrap">
     <canvas id="chart"></canvas>
+    <div class="snow-ledge" id="snow-ledge" aria-hidden="true"></div>
     <div class="empty" id="empty" hidden>
       <strong>Nessuna lettura</strong>
       <span id="empty-text">Demo statica con dati di esempio.</span>
@@ -354,6 +358,7 @@
 </footer>
 
 <script src="./chart.umd.min.js"></script>
+<script src="./powder-snow.global.js"></script>
 <script>
 // Le temperature si mostrano in gradi interi, arrotondando al valore più basso
 // (16,7 -> 16, 15,1 -> 15).
@@ -1173,6 +1178,7 @@ function syncView() {
   document.getElementById("cams").hidden = !isCams;
   document.getElementById("consumi").hidden = !isConsumi;
   if (isConsumi) requestAnimationFrame(layoutConsumi);
+  syncSnow();
 }
 
 let tooltipTimer = null;
@@ -1603,6 +1609,52 @@ function render(payload) {
   updatedEl.title = latest ? new Date(latest * 1000).toLocaleString("it-IT") : "";
 }
 
+// ---------------------------------------------------------------------------
+// Neve: decorazione interattiva sul grafico della temperatura (powder-snow)
+// ---------------------------------------------------------------------------
+// La "barra grigia" sopra gli orari è la gridline inferiore dell'asse Y: la neve
+// ci si posa sopra grazie a un appoggio invisibile allineato a chartArea.bottom.
+// Solo la scheda TEMPERATURA mostra la neve; le altre viste la mettono in pausa.
+const SNOW_PRESET = "claude-style";
+const SNOW_START_DEPTH = 12; // px di neve già posati all'avvio
+const snowLedgeEl = document.getElementById("snow-ledge");
+let snow = null;
+
+function placeSnowLedge(chart) {
+  const area = chart && chart.chartArea;
+  if (!area) return;
+  snowLedgeEl.style.left = area.left + "px";
+  snowLedgeEl.style.top = Math.round(area.bottom) - 1 + "px";
+  snowLedgeEl.style.width = Math.max(0, area.right - area.left) + "px";
+}
+
+const snowLedgePlugin = {
+  id: "snowLedge",
+  afterRender(chart) {
+    placeSnowLedge(chart);
+  },
+};
+
+function initSnow() {
+  if (!window.PowderSnow) return;
+  placeSnowLedge(state.chart);
+  snow = window.PowderSnow.createSnow({
+    target: document.getElementById("chart-wrap"),
+    surfaces: snowLedgeEl,
+    ground: false,
+    preset: SNOW_PRESET,
+    settings: { startDepth: SNOW_START_DEPTH },
+  });
+}
+
+function syncSnow() {
+  const active = state.view === "chart" && state.metric === "temp";
+  document.getElementById("chart-wrap").classList.toggle("snow-off", !active);
+  if (!snow) return;
+  if (active) snow.resume();
+  else snow.pause();
+}
+
 const comfortLine = {
   id: "comfortLine",
   afterDatasetsDraw(chart) {
@@ -1637,7 +1689,7 @@ const comfortLine = {
 function makeChart() {
   return new Chart(document.getElementById("chart"), {
     type: "line",
-    plugins: [comfortLine],
+    plugins: [comfortLine, snowLedgePlugin],
     data: { datasets: [] },
     options: {
       responsive: true,
@@ -1840,6 +1892,8 @@ function toggleMetarDecoded() {
 
 state.chart = makeChart();
 initConsumi();
+initSnow();
+syncSnow();
 refresh();
 setInterval(refresh, 60000);
 setInterval(() => {

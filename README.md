@@ -13,6 +13,11 @@ METAR/TAF, webcam e consumi.
 - **TEMPERATURA** e **UMIDITÀ**: sensori interni (Living, Bathroom) e meteo esterno
   (San Lazzaro). La temperatura è mostrata in gradi interi arrotondati per difetto
   (come in Lare), l'umidità in punti percentuali.
+  Solo nella scheda **TEMPERATURA** cade una neve interattiva (powder-snow): i fiocchi
+  si posano sulla linea grigia appena sopra gli orari, si possono spingere, raccogliere
+  in palline e impilare. Passando a un'altra scheda la neve viene sospesa e nascosta;
+  con `prefers-reduced-motion` non cade nessun fiocco (resta solo la neve posata).
+  Preset e neve iniziale sono in `SNOW_PRESET` e `SNOW_START_DEPTH` in `index.html`.
 - **COMBINATO**: temperatura e umidità dello stesso sensore su doppio asse.
 - **METAR/TAF**: bollettino LIPE (Bologna) grezzo o tradotto al tocco.
 - **WEBCAM**: griglia delle webcam del Latemar ordinata per quota; il tab compare
@@ -21,8 +26,17 @@ METAR/TAF, webcam e consumi.
   condizionatore, deumidificatore, lampada e PC; disponibile in landscape o su desktop.
 
 La pagina è la stessa di `lare/web/index.html`, adattata a percorsi relativi
-(`./`), a titolo e messaggi della demo e al caricamento dei dati dai file statici
-`data-N.json` invece che da `/api/data`.
+(`./`), a titolo e messaggi della demo, al caricamento dei dati dai file statici
+`data-N.json` invece che da `/api/data` e con l'aggiunta della neve.
+
+## Neve
+
+`powder-snow.global.js` è il bundle globale di
+[koren850/powder-snow](https://github.com/koren850/powder-snow) (v0.1.0, licenza MIT,
+copia in `LICENSE-powder-snow`), compilato dal sorgente perché non è pubblicato su npm.
+La neve vive dentro `#chart-wrap` e usa come appoggio `#snow-ledge`, un elemento
+invisibile allineato a `chartArea.bottom` del grafico (aggiornato dal plugin Chart.js
+`snowLedge`). `ground: false` evita che si accumuli sul fondo, sopra gli orari.
 
 ## Dati
 
@@ -37,6 +51,6 @@ Ogni file `data-N.json` ha la stessa struttura della risposta `/api/data` di Lar
   WEBCAM resta nascosto. Le immagini restano sui server esterni (feratel): il
   browser le scarica direttamente.
 
-File: `index.html`, `chart.umd.min.js`, `manifest.webmanifest`, `favicon.svg`,
-`icon-180.png`, `icon-192.png`, `icon-512.png`, `data-1.json`, `data-7.json`,
-`data-30.json`.
+File: `index.html`, `chart.umd.min.js`, `powder-snow.global.js`, `LICENSE-powder-snow`,
+`manifest.webmanifest`, `favicon.svg`, `icon-180.png`, `icon-192.png`, `icon-512.png`,
+`data-1.json`, `data-7.json`, `data-30.json`.
