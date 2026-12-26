@@ -68,7 +68,6 @@
     font-variant-numeric:tabular-nums;
   }
   .t small{font-size:14px;font-weight:400;color:#8e8e93;letter-spacing:0;line-height:1;margin-top:2px}
-  .t .comma{display:inline-block;width:.38em;text-align:center;margin:0 -.07em}
   .t .na{
     font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
     font-size:14px;font-weight:400;color:#6e6e73;letter-spacing:0;
@@ -76,7 +75,7 @@
   .meta{display:flex;align-items:center;gap:9px;font-size:11.5px;color:#a1a1a6}
   .delta{font-size:11.5px;color:#8e8e93;font-variant-numeric:tabular-nums;white-space:nowrap}
 
-  .charts{margin-top:auto;padding-top:10px;display:flex;flex-direction:column;flex:1;min-height:0}
+  .charts{margin-top:auto;padding-top:10px;display:flex;flex-direction:column;flex:1;min-height:0;min-width:0}
   .ctabs{display:flex;gap:14px;margin-bottom:2px;flex:none;overflow-x:auto;scrollbar-width:none}
   .ctabs::-webkit-scrollbar{display:none}
   .ctabs button{
@@ -103,6 +102,29 @@
     scrollbar-width:thin;
   }
   .metar[hidden]{display:none}
+  .cams{
+    flex:1;min-height:170px;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding:4px 0 4px;scrollbar-width:thin;
+  }
+  .cams[hidden]{display:none}
+  .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:6px}
+  .cam{
+    display:block;overflow:hidden;border-radius:4px;
+    background:#111114;border:1px solid #1d1d20;text-decoration:none;color:inherit;
+  }
+  .cam img{
+    display:block;width:100%;aspect-ratio:16/9;object-fit:cover;
+    background:#111114;transition:opacity .2s;
+  }
+  .cam.off img{opacity:.15}
+  .cam span{
+    display:flex;align-items:baseline;justify-content:space-between;gap:6px;
+    padding:5px 7px 6px;
+    font-size:11px;line-height:1.2;color:#e5e5ea;letter-spacing:.02em;
+    white-space:nowrap;
+  }
+  .cam span b{font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .cam span small{font-size:10px;color:#8e8e93;flex:none;font-variant-numeric:tabular-nums}
   .mtitle{
     font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
     font-size:10px;letter-spacing:.16em;text-transform:uppercase;
@@ -128,6 +150,88 @@
   .empty strong{font-size:14px;font-weight:500;color:#a1a1a6}
   .empty[hidden]{display:none}
 
+  /* Consumi: in landscape un Sankey verticale a tutta altezza; in portrait
+     resta solo l'avviso che la scheda è per landscape o desktop. */
+  .consumi{
+    position:relative;flex:1;min-height:0;overflow:auto;scrollbar-width:thin;
+  }
+  .consumi[hidden]{display:none}
+  .consumi-inner{
+    display:flex;flex-direction:column;gap:10px;
+    width:100%;height:100%;min-height:0;
+  }
+  .consumi-card{
+    position:relative;flex:1;min-height:0;
+    padding:0;overflow:hidden;
+  }
+  .consumi-board{
+    position:relative;z-index:2;height:100%;
+    display:grid;grid-template-rows:minmax(0,1fr);
+    justify-content:stretch;
+  }
+  .device-list{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) repeat(2,minmax(56px,auto));
+    gap:8px;align-self:end;align-items:start;width:100%;min-width:0;
+    padding:0 8px;
+  }
+  .device-row{
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+    gap:3px;min-width:0;padding:40px 4px 6px;border-top:0;
+  }
+  .device-body{
+    display:flex;flex-direction:column;align-items:stretch;gap:3px;
+    width:max-content;max-width:100%;min-width:0;
+  }
+  .device-id{display:flex;align-items:center;justify-content:center;width:100%;min-width:0}
+  .device-name{
+    font-size:12px;font-weight:500;line-height:1.1;color:#f5f5f7;
+    text-align:center;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .device-select{
+    width:100%;max-width:100%;min-width:0;appearance:none;
+    padding:2px 13px 2px 5px;
+    background:#0c0c0f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M1 1l3 3 3-3' fill='none' stroke='%238e8e93' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 4px center;
+    border:1px solid #2a2a30;border-radius:0;
+    color:#e5e5ea;font:inherit;font-size:9.5px;cursor:pointer;
+  }
+  .device-select:focus-visible{outline:1px solid #5e5e63;outline-offset:2px}
+  .consumi-flow{
+    position:absolute;inset:0;z-index:1;
+    width:100%;height:100%;overflow:visible;pointer-events:none;
+  }
+  .flow-band{pointer-events:none}
+  .flow-node{opacity:.95}
+  .flow-total-bar{fill:#5b8def;fill-opacity:.32;pointer-events:none}
+  .flow-total{
+    fill:#fff;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    font-size:15px;font-weight:500;text-anchor:middle;dominant-baseline:middle;
+    pointer-events:none;
+  }
+  .flow-value{
+    fill:#fff;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    font-size:11px;font-weight:500;text-anchor:middle;dominant-baseline:middle;
+    pointer-events:none;
+  }
+  .flow-value.dark{fill:#0a0a0c}
+  .flow-value.zero{fill:#8e8e93}
+  .flow-band[data-off="1"],.flow-node[data-off="1"],
+  .flow-total-bar[data-off="1"],.flow-total[data-off="1"],
+  .flow-value[data-off="1"]{display:none}
+  .consumi-notice{display:none}
+  @media (max-width:1023px){
+    .device-list{gap:6px}
+    .device-row{padding:36px 2px 4px}
+    .device-name{font-size:10px}
+    .device-select{font-size:9px;padding:2px 12px 2px 4px;background-position:right 3px center}
+    .flow-total{font-size:13px}
+    .flow-value{font-size:10px}
+  }
+  @media (max-width:899px){
+    .consumi-inner{display:none}
+    .consumi-notice{display:flex}
+    .ctabs{gap:12px}
+    .ctabs button{font-size:11px}
+  }
   footer{
     display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;
     font-size:10px;color:#48484d;padding-top:8px;flex:none;
@@ -138,7 +242,6 @@
   .fdot{width:5px;height:5px;border-radius:50%;flex:none;opacity:.75}
   .fvolt .low{color:#c9a227}
   .fvolt .crit{color:#c4554d}
-  .fplace{text-align:center;color:#5e5e63;white-space:nowrap}
   .fupdated{grid-column:3;justify-self:end;text-align:right;white-space:nowrap}
 
   @media (display-mode: standalone){
@@ -181,6 +284,7 @@
     header{grid-area:header;margin-bottom:16px}
     #rows{grid-area:rows;min-height:0;overflow-y:auto;padding-right:20px;border-right:1px solid #1d1d20}
     .charts{grid-area:charts;margin-top:0;padding-top:0;min-height:0}
+    .cgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
     .srow{padding:18px 0 17px}
     .t{font-size:46px}
     footer{grid-area:footer;padding-top:14px}
@@ -209,6 +313,8 @@
     <button data-metric="hum" aria-pressed="false">UMIDITÀ</button>
     <button data-metric="both" aria-pressed="false">COMBINATO</button>
     <button data-metric="metar" aria-pressed="false">METAR/TAF</button>
+    <button data-metric="webcam" id="tab-webcam" aria-pressed="false" hidden>WEBCAM</button>
+    <button data-metric="consumi" aria-pressed="false">CONSUMI</button>
   </div>
   <div class="legend" id="legend" hidden></div>
   <div class="canvas" id="chart-wrap">
@@ -224,19 +330,111 @@
     <div class="mtitle">TAF</div>
     <pre class="mtext" id="taf-raw" tabindex="0" role="button" title="Tocca per tradurre / mostrare il testo originale">—</pre>
   </div>
+  <div class="cams" id="cams" hidden>
+    <div class="cgrid" id="cam-grid"></div>
+  </div>
+  <div class="consumi" id="consumi" hidden>
+    <div class="consumi-inner">
+      <div class="consumi-card" id="consumi-card">
+        <svg class="consumi-flow" id="consumi-flow" aria-hidden="true"></svg>
+        <div class="consumi-board">
+          <div class="device-list" id="device-list"></div>
+        </div>
+      </div>
+    </div>
+    <div class="empty consumi-notice">
+      <span>La scheda è disponibile solo in landscape o su desktop.</span>
+    </div>
+  </div>
 </div>
 
 <footer>
   <div class="fvolts" id="volts"></div>
-  <div class="fplace" id="place"></div>
   <div class="fupdated"><span id="updated">—</span></div>
 </footer>
 
 <script src="./chart.umd.min.js"></script>
 <script>
-const fmt1 = (n) => n.toFixed(1).replace(".", ",");
+// Le temperature si mostrano in gradi interi, arrotondando al valore più basso
+// (16,7 -> 16, 15,1 -> 15).
+const fmtTemp = (n) => String(Math.floor(n));
 const fmt2 = (n) => n.toFixed(2).replace(".", ",");
+const fmt3 = (n) => n.toFixed(3).replace(".", ",");
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// ---------------------------------------------------------------------------
+// Consumi: potenze dei dispositivi e parametri del modello
+// ---------------------------------------------------------------------------
+const FALLBACK_TIN = 20;             // °C, se il sensore del living non risponde
+const FALLBACK_TOUT = 12;            // °C, se il meteo esterno non risponde
+const FALLBACK_HUM = 55;             // %, se il sensore del bagno non risponde
+const POWER_NOISE = 0.02;            // rumore casuale di circa il 2% sui watt
+const AC_THERMAL_PER_DEGREE = 420;   // W termici per °C di scarto dal setpoint
+const AC_COP = 3.5;
+const AC_BASE_W = 40;
+const AC_MIN_W = 60;
+const AC_MAX_W = 800;
+const AC_TEMPS = [18, 19, 20, 21, 22];
+
+// Deumidificatore: lavora per mantenere l'umidità richiesta, non sempre al massimo.
+// Quando è spento fa un controllo di 3 minuti ogni 30 e riparte solo se serve.
+const DEHUM_MAX_W = 380;
+const DEHUM_MIN_W = 40;
+const DEHUM_DROP_PER_HOUR = 15;      // punti di umidità tolti in un'ora di lavoro
+const DEHUM_OFF_MIN = 30;            // minuti di pausa tra due cicli
+const DEHUM_CHECK_MIN = 3;           // minuti del controllo periodico
+const DEHUM_TARGETS = [50, 55, 60];
+
+// Somma dei picchi: dà lo spessore assoluto alle bande del diagramma.
+const FLOW_REFERENCE_W = 1700;
+
+// Router e Raspberry restano sempre accesi: nessun selettore, ma stessa banda
+// degli altri dispositivi (valore dentro la coda). Chiudono la riga in ordine
+// alfabetico e la loro potenza fissa si modifica qui.
+const ALWAYS_ON = [
+  { id: "rasp", name: "Raspberry", color: "#b0586f", watt: 2 },
+  { id: "router", name: "Router", color: "#6c8ea4", watt: 8 },
+];
+
+// In ordine alfabetico, come la riga in basso. L'ordine dei segmenti della
+// barra del totale viene invece calcolato per potenza massima.
+const DEVICES = [
+  {
+    id: "ac", name: "Condizionatore", color: "#2a9d8f",
+    modes: [
+      { id: "off", label: "Spento" },
+      ...AC_TEMPS.map((t) => ({ id: String(t), label: t + "°", target: t })),
+    ],
+  },
+  {
+    id: "dehum", name: "Deumidificatore", color: "#5b8def",
+    modes: [
+      { id: "off", label: "Spento" },
+      ...DEHUM_TARGETS.map((h) => ({ id: String(h), label: h + "%", target: h })),
+    ],
+  },
+  {
+    id: "lamp", name: "Lampada", color: "#e9c46a",
+    modes: [
+      { id: "off", label: "Spento", watt: 0 },
+      { id: "low", label: "1%", watt: 1 },
+      { id: "mid", label: "50%", watt: 8 },
+      { id: "on", label: "100%", watt: 15 },
+    ],
+  },
+  {
+    id: "pc", name: "PC e monitor", color: "#e76f51",
+    modes: [
+      { id: "off", label: "Spento", watt: 0 },
+      { id: "idle", label: "Idle", watt: 115 },
+      { id: "load", label: "Gaming", watt: 450 },
+    ],
+  },
+  ...ALWAYS_ON.map((device) => ({
+    ...device, alwaysOn: true, modes: [],
+  })),
+];
+const DEFAULT_MODES = { ac: "off", pc: "idle", dehum: "off", lamp: "off" };
 
 function ago(ts) {
   const sec = Math.max(0, Math.floor(Date.now() / 1000 - ts));
@@ -246,7 +444,7 @@ function ago(ts) {
   return Math.floor(sec / 86400) + " g fa";
 }
 
-const state = { days: 1, metric: "temp", rowMetric: "temp", view: "chart", payload: null, chart: null, spanMs: null, latestTs: null, online: false, schedule: [], hidden: { temp: new Set(), hum: new Set() }, hideInit: false, metarDecoded: false, pick: null };
+const state = { days: 1, metric: "temp", rowMetric: "temp", view: "chart", payload: null, chart: null, spanMs: null, latestTs: null, online: false, schedule: [], hidden: { temp: new Set(), hum: new Set() }, hideInit: false, metarDecoded: false, camVersion: null, pick: null };
 
 // Nel combinato temperatura e umidità sono due varianti dello stesso colore:
 // la temperatura usa il colore del sensore, l'umidità una versione più chiara.
@@ -277,7 +475,6 @@ const emptyEl = document.getElementById("empty");
 const emptyText = document.getElementById("empty-text");
 const updatedEl = document.getElementById("updated");
 const voltsEl = document.getElementById("volts");
-const placeEl = document.getElementById("place");
 
 const sensorId = (sensor) => sensor.mac || "ext:" + sensor.name;
 const hiddenSet = () => {
@@ -314,8 +511,12 @@ function deltaOf(sensor, metric) {
   if (p.length < 2) return null;
   const a = p[p.length - 2], b = p[p.length - 1];
   const d = metric === "temp" ? b[1] - a[1] : b[2] - a[2];
-  const min = metric === "temp" ? 0.05 : 1;
-  return Math.abs(d) < min ? 0 : d;
+  if (metric === "temp") {
+    // Anche la variazione è in gradi interi: sotto il grado il sensore è stabile.
+    const mag = Math.floor(Math.abs(d) + 1e-9);
+    return Math.sign(d) * mag;
+  }
+  return Math.abs(d) < 1 ? 0 : d;
 }
 
 // La variazione usa la stessa tinta del pallino del sensore. Se il sensore non
@@ -343,7 +544,7 @@ function deltaClass(d, sensor) {
 }
 
 function fmtMetric(v) {
-  return state.rowMetric === "temp" ? fmt1(v) + "°" : Math.round(v) + "%";
+  return state.rowMetric === "temp" ? fmtTemp(v) + "°" : Math.round(v) + "%";
 }
 
 function minmaxOf(sensor) {
@@ -365,12 +566,10 @@ function renderRows(payload) {
   const pickedId = picked ? sensorId(picked) : null;
   rowsEl.innerHTML = payload.sensors.map((sensor) => {
     const last = sensor.latest;
-    const tempVal = last && last.temp != null ? fmt1(last.temp) : null;
+    const tempVal = last && last.temp != null ? fmtTemp(last.temp) : null;
     const humVal = last && last.hum != null ? Math.round(last.hum) : null;
-    const comma = '<span class="comma">,</span>';
-    const bigTemp = tempVal != null ? tempVal.replace(",", comma) : null;
     const big = isTemp
-      ? (bigTemp != null ? `${bigTemp}<small>°</small>` : '<span class="na">n/d</span>')
+      ? (tempVal != null ? `${tempVal}<small>°</small>` : '<span class="na">n/d</span>')
       : (humVal != null ? `${humVal}<small>%</small>` : '<span class="na">n/d</span>');
     const other = isTemp
       ? (humVal != null ? humVal + "%" : "n/d")
@@ -396,7 +595,7 @@ function renderRows(payload) {
     } else if (d != null) {
       const cls = deltaClass(d, sensor);
       const arrow = d > 0 ? "▲" : "▼";
-      const value = isTemp ? fmt1(Math.abs(d)) + "°" : Math.round(Math.abs(d)) + "%";
+      const value = isTemp ? Math.abs(d) + "°" : Math.round(Math.abs(d)) + "%";
       delta = `<span class="delta ${cls}"${deltaTint(sensor, active)}>${arrow} ${value}</span>`;
     }
     return `
@@ -923,10 +1122,57 @@ function renderMetar(payload) {
   else taf.textContent = m.taf;
 }
 
+// Le webcam sono immagini statiche dei siti esterni: il parametro v cambia
+// solo quando arriva una nuova lettura, così si aggiornano con i termometri
+// (e non a ogni refresh del minuto).
+function renderWebcam(payload) {
+  const grid = document.getElementById("cam-grid");
+  const wc = payload && payload.webcam;
+  const version = state.latestTs || 0;
+  const cams = (wc && wc.cameras) || [];
+  // La chiave include anche gli URL: se si modifica config.json la griglia
+  // si ricostruisce senza aspettare il ciclo successivo.
+  const key = version + "|" + cams.map((c) => c.url + "@" + c.altitude).join("|");
+  if (state.camVersion === key && grid.childElementCount) return;
+  state.camVersion = key;
+  grid.textContent = "";
+  if (!cams.length) return;
+  cams.forEach((cam) => {
+    const a = document.createElement("a");
+    a.className = "cam";
+    a.href = cam.link;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.title = cam.name;
+    const img = document.createElement("img");
+    img.loading = "lazy";
+    img.alt = cam.name;
+    img.src = cam.url + (cam.url.includes("?") ? "&" : "?") + "v=" + version;
+    img.addEventListener("load", () => a.classList.remove("off"));
+    img.addEventListener("error", () => a.classList.add("off"));
+    const label = document.createElement("span");
+    const name = document.createElement("b");
+    name.textContent = cam.name;
+    label.append(name);
+    if (cam.altitude != null) {
+      const alt = document.createElement("small");
+      alt.textContent = cam.altitude.toLocaleString("it-IT") + " m";
+      label.append(alt);
+    }
+    a.append(img, label);
+    grid.appendChild(a);
+  });
+}
+
 function syncView() {
   const isMetar = state.view === "metar";
-  document.getElementById("chart-wrap").hidden = isMetar;
+  const isCams = state.view === "webcam";
+  const isConsumi = state.view === "consumi";
+  document.getElementById("chart-wrap").hidden = isMetar || isCams || isConsumi;
   document.getElementById("metar").hidden = !isMetar;
+  document.getElementById("cams").hidden = !isCams;
+  document.getElementById("consumi").hidden = !isConsumi;
+  if (isConsumi) requestAnimationFrame(layoutConsumi);
 }
 
 let tooltipTimer = null;
@@ -1006,8 +1252,330 @@ function renderFooter(payload) {
   voltsEl.innerHTML = volts.map((s) => (
     `<span class="fvolt" title="${esc(s.name)}"><i class="fdot" style="background:${esc(s.color)}"></i><span class="${voltLevel(s.latest.volt)}">${fmt2(s.latest.volt)} V</span></span>`
   )).join("");
-  const ext = (payload.sensors || []).find((s) => s.external);
-  placeEl.textContent = ext && ext.place ? ext.place : "";
+}
+
+// ---------------------------------------------------------------------------
+// Consumi: stato, costruzione della scheda e animazione del flusso
+// ---------------------------------------------------------------------------
+const consumiEl = document.getElementById("consumi");
+const consumiCard = document.getElementById("consumi-card");
+const consumiFlow = document.getElementById("consumi-flow");
+const deviceListEl = document.getElementById("device-list");
+const consumiState = {
+  modes: { ...DEFAULT_MODES },
+  watts: {},
+  last: {},
+};
+
+function clamp(v, lo, hi) {
+  return Math.min(hi, Math.max(lo, v));
+}
+
+// Ultimo valore valido per sensore e grandezza: se un sensore smette di
+// rispondere, il suo ultimo dato resta disponibile.
+function lastReading(sensor, field) {
+  if (!sensor) return null;
+  const key = sensorId(sensor) + ":" + field;
+  const value = sensor.latest && sensor.latest[field];
+  if (Number.isFinite(value)) consumiState.last[key] = value;
+  return Number.isFinite(consumiState.last[key]) ? consumiState.last[key] : null;
+}
+
+// Living per la temperatura interna, bagno per l'umidità, esterno per la
+// temperatura esterna.
+function getEnv() {
+  const sensors = (state.payload && state.payload.sensors) || [];
+  const living = sensors.find((s) => !s.external && /living/i.test(s.name || ""));
+  const bath = sensors.find((s) => !s.external && /bathroom/i.test(s.name || ""));
+  const outdoor = sensors.find((s) => s.external);
+
+  const tin = lastReading(living, "temp");
+  const tout = lastReading(outdoor, "temp");
+  const hum = lastReading(bath, "hum");
+
+  return {
+    tin: tin != null ? tin : FALLBACK_TIN,
+    tout: tout != null ? tout : FALLBACK_TOUT,
+    hum: hum != null ? hum : FALLBACK_HUM,
+  };
+}
+
+// Consumo medio del deumidificatore: lavora finché l'umidità scende al
+// setpoint, poi resta fermo 30 minuti e fa un controllo di 3 minuti.
+function dehumWatts(target, hum) {
+  const gap = Math.max(0, hum - target);
+  const runMin = gap / (DEHUM_DROP_PER_HOUR / 60);
+  const cycleMin = runMin + DEHUM_OFF_MIN + DEHUM_CHECK_MIN;
+  const work = DEHUM_MAX_W * runMin + DEHUM_MIN_W * DEHUM_CHECK_MIN;
+  return work / cycleMin;
+}
+
+function deviceWatts(device, env) {
+  if (device.alwaysOn) return device.watt;
+  const mode = device.modes.find((m) => m.id === consumiState.modes[device.id]);
+  if (!mode || mode.id === "off") return 0;
+  if (device.id === "ac") {
+    // La richiesta termica cresce con lo scarto tra temperatura interna e setpoint.
+    const thermal = Math.max(0, (env.tin - mode.target) * AC_THERMAL_PER_DEGREE);
+    return clamp(thermal / AC_COP + AC_BASE_W, AC_MIN_W, AC_MAX_W);
+  }
+  if (device.id === "dehum") return dehumWatts(mode.target, env.hum);
+  return mode.watt != null ? mode.watt : 0;
+}
+
+// Potenza massima nominale: serve solo a ordinare i segmenti della barra del
+// totale (lo spessore resta proporzionale alla potenza istantanea).
+function devicePeakWatts(device) {
+  if (device.alwaysOn) return device.watt;
+  if (device.id === "ac") return AC_MAX_W;
+  if (device.id === "dehum") return DEHUM_MAX_W;
+  return Math.max(0, ...device.modes.map((mode) => mode.watt || 0));
+}
+
+// Le bande del diagramma: spessore proporzionale ai watt, come un Sankey
+// verticale. Il totale è il nodo di partenza, ogni riga il nodo di arrivo.
+function updateConsumi() {
+  const env = getEnv();
+  let shownTotal = 0;
+  DEVICES.forEach((device) => {
+    const base = deviceWatts(device, env);
+    const watts = base > 0
+      ? base * (1 + (Math.random() * 2 - 1) * POWER_NOISE)
+      : 0;
+    consumiState.watts[device.id] = watts;
+    shownTotal += Math.round(watts);
+  });
+
+  consumiFlow.querySelectorAll(".flow-value").forEach((label) => {
+    const shown = Math.round(consumiState.watts[label.dataset.device] || 0);
+    label.textContent = shown + " W";
+    label.classList.toggle("zero", shown === 0);
+    label.classList.toggle("dark", label.dataset.device === "lamp");
+  });
+  const totalLabel = consumiFlow.querySelector(".flow-total");
+  if (totalLabel) totalLabel.textContent = shownTotal + " W";
+
+  layoutConsumi();
+}
+
+// Coordinate relative all'SVG. In landscape le bande vanno dal totale a
+// sinistra ai dispositivi a destra; in portrait scendono dall'alto verso il
+// basso, come nel Sankey verticale di riferimento.
+function layoutConsumi() {
+  if (consumiEl.hidden || !consumiCard.offsetWidth) return;
+  const svgRect = consumiFlow.getBoundingClientRect();
+  const rows = DEVICES.map((device) => {
+    const el = deviceListEl.querySelector(`.device-row[data-device="${device.id}"]`);
+    return el ? { device, rect: el.getBoundingClientRect() } : null;
+  }).filter(Boolean);
+  if (!rows.length) return;
+
+  const total = DEVICES.reduce((sum, device) => sum + (consumiState.watts[device.id] || 0), 0);
+  DEVICES.forEach((device) => {
+    const gradient = document.getElementById("flow-" + device.id);
+    if (!gradient) return;
+    gradient.setAttribute("x1", 0);
+    gradient.setAttribute("y1", 0);
+    gradient.setAttribute("x2", 0);
+    gradient.setAttribute("y2", 1);
+  });
+  layoutConsumiVertical(svgRect, rows, total);
+}
+
+function layoutConsumiVertical(svgRect, rows, total) {
+  const rowById = new Map(rows.map((row) => [row.device.id, row]));
+  const activeRows = rows
+    .map((row) => ({ ...row, watts: consumiState.watts[row.device.id] || 0 }))
+    .filter((row) => row.watts >= 0.5);
+
+  const maxBarW = Math.max(0, svgRect.width - 32);
+  const flowW = total > 0
+    ? Math.min(maxBarW, (total / FLOW_REFERENCE_W) * maxBarW)
+    : 0;
+  const barW = Math.max(88, flowW);
+  const sourceX = (svgRect.width - barW) / 2;
+  const sourceY = 12;
+  const sourceH = 30;               // spessore della banda all'origine
+  const barH = 40;                  // altezza della barra del totale
+  const unit = total > 0 ? barW / total : 0;
+
+  const totalBar = consumiFlow.querySelector(".flow-total-bar");
+  if (totalBar) {
+    totalBar.setAttribute("x", sourceX.toFixed(1));
+    totalBar.setAttribute("y", sourceY);
+    totalBar.setAttribute("width", barW.toFixed(1));
+    totalBar.setAttribute("height", barH);
+    totalBar.dataset.off = "0";
+  }
+
+  const totalLabel = consumiFlow.querySelector(".flow-total");
+  if (totalLabel) {
+    totalLabel.setAttribute("x", (sourceX + barW / 2).toFixed(1));
+    totalLabel.setAttribute("y", sourceY + barH / 2);
+    totalLabel.dataset.off = "0";
+  }
+
+  // Segmenti di partenza ordinati per potenza massima: le bande si incrociano
+  // rispetto alle colonne alfabetiche dei dispositivi.
+  const ordered = [...activeRows].sort(
+    (a, b) => devicePeakWatts(b.device) - devicePeakWatts(a.device)
+  );
+
+  // Ogni segmento ha almeno 2 px per restare visibile, ma la somma non deve
+  // superare la barra del totale: l'eventuale eccesso si toglie dai segmenti
+  // più spessi, quello in difetto si ridistribuisce.
+  const widths = ordered.map((row) => Math.max(2, row.watts * unit));
+  const widthsSum = widths.reduce((sum, w) => sum + w, 0);
+  const excess = widthsSum - barW;
+  if (excess > 0) {
+    const aboveMin = widths.map((w) => Math.max(0, w - 2));
+    const aboveSum = aboveMin.reduce((sum, w) => sum + w, 0);
+    if (aboveSum > 0) {
+      widths.forEach((w, i) => { widths[i] = w - excess * (aboveMin[i] / aboveSum); });
+    }
+  } else if (excess < 0) {
+    const natural = ordered.map((row) => Math.max(0, row.watts * unit));
+    const naturalSum = natural.reduce((sum, w) => sum + w, 0);
+    if (naturalSum > 0) {
+      widths.forEach((w, i) => { widths[i] = w + (-excess) * (natural[i] / naturalSum); });
+    }
+  }
+
+  let offset = 0;
+  const segments = new Map();
+  ordered.forEach((row, index) => {
+    const segW = widths[index];
+    segments.set(row.device.id, { x: sourceX + offset, w: segW });
+    offset += segW;
+  });
+
+  const byId = new Map(activeRows.map((row) => [row.device.id, row]));
+  DEVICES.forEach((device) => {
+    const band = consumiFlow.querySelector(`.flow-band[data-device="${device.id}"]`);
+    const node = consumiFlow.querySelector(`.flow-node[data-device="${device.id}"]`);
+    const label = consumiFlow.querySelector(`.flow-value[data-device="${device.id}"]`);
+    const row = rowById.get(device.id);
+    if (!node || !row) return;
+
+    const cell = row.rect;
+    const active = byId.get(device.id);
+    const seg = segments.get(device.id);
+    // Il valore deve essere misurabile: se la scheda è appena comparsa, le
+    // etichette potrebbero essere ancora nascoste.
+    if (label) label.dataset.off = "0";
+    // La coda è proporzionale ai watt, ma non scende sotto la larghezza del
+    // valore: "2 W" resta stretto, "796 W" largo, senza sprecare spazio.
+    const valueW = label ? label.getComputedTextLength() + 12 : 48;
+    const targetY = cell.top - svgRect.top + 4;
+    const targetW = Math.min(
+      Math.max(valueW, active ? seg.w : 0),
+      cell.width - 8
+    );
+    const targetX = cell.left + cell.width / 2 - svgRect.left - targetW / 2;
+
+    // Il rettangolo solido serve solo ai dispositivi spenti; per quelli accesi
+    // la zona del valore è la coda sfumata della banda.
+    node.dataset.off = active ? "1" : "0";
+    node.setAttribute("x", targetX.toFixed(1));
+    node.setAttribute("y", targetY.toFixed(1));
+    node.setAttribute("width", targetW.toFixed(1));
+    node.setAttribute("height", 26);
+    node.setAttribute("fill", "#2a2a30");
+
+    if (label) {
+      label.setAttribute("x", (targetX + targetW / 2).toFixed(1));
+      label.setAttribute("y", (targetY + 13).toFixed(1));
+    }
+
+    if (!active || !band || !seg) {
+      if (band) band.dataset.off = "1";
+      return;
+    }
+
+    const segW = seg.w;
+    const segX = seg.x;
+    const sx1 = segX;
+    const sx2 = segX + segW;
+    const sy = sourceY + barH;
+    const syBottom = sy + sourceH;
+    const tx1 = targetX;
+    const tx2 = targetX + targetW;
+    const ty = targetY;
+    const tyBottom = ty + 26;
+    const dy = Math.max(20, (ty - syBottom) * 0.5);
+
+    band.removeAttribute("data-off");
+    band.setAttribute("d",
+      `M ${sx1.toFixed(1)} ${sy.toFixed(1)} ` +
+      `L ${sx1.toFixed(1)} ${syBottom.toFixed(1)} ` +
+      `C ${sx1.toFixed(1)} ${(syBottom + dy).toFixed(1)}, ${tx1.toFixed(1)} ${(ty - dy).toFixed(1)}, ${tx1.toFixed(1)} ${ty.toFixed(1)} ` +
+      `L ${tx1.toFixed(1)} ${tyBottom.toFixed(1)} ` +
+      `L ${tx2.toFixed(1)} ${tyBottom.toFixed(1)} ` +
+      `L ${tx2.toFixed(1)} ${ty.toFixed(1)} ` +
+      `C ${tx2.toFixed(1)} ${(ty - dy).toFixed(1)}, ${sx2.toFixed(1)} ${(syBottom + dy).toFixed(1)}, ${sx2.toFixed(1)} ${syBottom.toFixed(1)} ` +
+      `L ${sx2.toFixed(1)} ${sy.toFixed(1)} Z`
+    );
+  });
+}
+
+function initConsumi() {
+  // I sempre accesi chiudono la riga e non hanno tendina: la potenza sta
+  // dentro la loro banda, come per gli altri dispositivi.
+  deviceListEl.innerHTML = DEVICES.map((device) => {
+    const control = device.modes.length
+      ? `<select class="device-select" data-device="${device.id}" aria-label="Modalità ${esc(device.name)}">
+          ${device.modes.map((mode) => `<option value="${esc(mode.id)}">${esc(mode.label)}</option>`).join("")}
+        </select>`
+      : "";
+    return `
+    <div class="device-row" data-device="${device.id}">
+      <div class="device-body">
+        <div class="device-id">
+          <span class="device-name">${esc(device.name)}</span>
+        </div>
+        ${control}
+      </div>
+    </div>`;
+  }).join("");
+
+  DEVICES.forEach((device) => {
+    const select = deviceListEl.querySelector(`select[data-device="${device.id}"]`);
+    if (select) select.value = consumiState.modes[device.id];
+  });
+
+  const defs = DEVICES.map((device) => `
+    <linearGradient id="flow-${device.id}" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5b8def" stop-opacity="0.32"/>
+      <stop offset="0.55" stop-color="${device.color}" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="${device.color}" stop-opacity="0.78"/>
+    </linearGradient>`).join("");
+  const bands = DEVICES.map((device) => (
+    `<path class="flow-band" data-device="${device.id}" data-off="1" fill="url(#flow-${device.id})"></path>`
+  )).join("");
+  const nodes = DEVICES.map((device) => (
+    `<rect class="flow-node" data-device="${device.id}" data-off="1" fill="${device.color}"></rect>`
+  )).join("");
+  const values = DEVICES.map((device) => (
+    `<text class="flow-value${device.id === "lamp" ? " dark" : ""}" data-device="${device.id}" data-off="1">0 W</text>`
+  )).join("");
+  consumiFlow.innerHTML =
+    `<defs>${defs}</defs>` +
+    `<rect class="flow-total-bar" data-off="1"></rect>` +
+    `${bands}${nodes}${values}` +
+    `<text class="flow-total" data-off="1">0 W</text>`;
+
+  deviceListEl.addEventListener("change", (event) => {
+    const select = event.target.closest("select[data-device]");
+    if (!select) return;
+    consumiState.modes[select.dataset.device] = select.value;
+    updateConsumi();
+  });
+
+  const observer = new ResizeObserver(() => layoutConsumi());
+  observer.observe(consumiCard);
+  observer.observe(deviceListEl);
+  layoutConsumi();
+  updateConsumi();
 }
 
 function render(payload) {
@@ -1026,6 +1594,8 @@ function render(payload) {
   renderLegend(payload);
   renderChart(payload);
   renderMetar(payload);
+  document.getElementById("tab-webcam").hidden = !(payload.webcam && payload.webcam.cameras && payload.webcam.cameras.length);
+  if (state.view === "webcam") renderWebcam(payload);
   renderFooter(payload);
   syncView();
 
@@ -1137,7 +1707,7 @@ function makeChart() {
             label: (item) => {
               const isHum = item.dataset.yAxisID === "y1" || state.metric === "hum";
               const unit = isHum ? "%" : "°C";
-              const v = isHum ? Math.round(item.parsed.y) : fmt1(item.parsed.y);
+              const v = isHum ? Math.round(item.parsed.y) : fmtTemp(item.parsed.y);
               let when = "";
               if (tooltipTs != null && Math.abs(item.parsed.x - tooltipTs) > 60000) {
                 when = ` (${new Date(item.parsed.x).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })})`;
@@ -1178,6 +1748,7 @@ document.querySelectorAll(".ranges button").forEach((btn) => {
       b.setAttribute("aria-pressed", String(on));
     });
     state.days = Number(btn.dataset.days);
+    updateConsumi();
     refresh();
   });
 });
@@ -1190,9 +1761,26 @@ document.querySelectorAll(".ctabs button").forEach((btn) => {
       b.setAttribute("aria-pressed", String(on));
     });
     const metric = btn.dataset.metric;
-    if (metric === "metar") {
-      state.view = "metar";
-      if (state.payload) renderMetar(state.payload);
+    if (metric === "consumi") {
+      state.view = "consumi";
+      state.metric = "temp";
+      state.rowMetric = "temp";
+      if (state.payload) {
+        renderRows(state.payload);
+        renderLegend(state.payload);
+      }
+    } else if (metric === "metar" || metric === "webcam") {
+      state.view = metric;
+      // METAR e WEBCAM non hanno una metrica propria: le schede sensori
+      // tornano sempre alla temperatura, anche arrivando da UMIDITÀ o COMBINATO.
+      state.metric = "temp";
+      state.rowMetric = "temp";
+      if (state.payload) {
+        renderRows(state.payload);
+        renderLegend(state.payload);
+        if (metric === "metar") renderMetar(state.payload);
+        else renderWebcam(state.payload);
+      }
     } else {
       state.view = "chart";
       // Nel combinato il numero grande è sempre la temperatura (asse sinistro);
@@ -1251,11 +1839,13 @@ function toggleMetarDecoded() {
 });
 
 state.chart = makeChart();
+initConsumi();
 refresh();
 setInterval(refresh, 60000);
 setInterval(() => {
   if (state.online && state.latestTs) updatedEl.textContent = ago(state.latestTs);
 }, 30000);
+setInterval(updateConsumi, 1000);
 
 const chartCanvas = document.getElementById("chart");
 chartCanvas.addEventListener("pointerdown", () => {

@@ -1,7 +1,7 @@
 {
   "name": "Demo",
   "short_name": "Demo",
-  "description": "Dashboard statica con temperatura, umidità e METAR/TAF",
+  "description": "Dashboard statica con temperatura, umidità, METAR/TAF, webcam e consumi",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

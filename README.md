@@ -1,10 +1,42 @@
 # Demo
 
-Demo statica della dashboard: temperatura e umidità di casa, grafico combinato e METAR/TAF.
+Demo statica della dashboard Lare: temperatura e umidità di casa, grafico combinato,
+METAR/TAF, webcam e consumi.
 
 - Sito: <https://ihelgi.github.io/demo/>
 - Dati: istantanea **di esempio** (sintetica) in `data-1.json`, `data-7.json` e `data-30.json` per 24 ore, 7 giorni e 30 giorni. Non sono dati live.
 - Pubblicazione: GitHub Pages dal branch `main`, root del repository.
 - Aggiornamento: sostituire i tre JSON con un nuovo export mantenendo la stessa struttura, poi fare commit e push.
 
-File: `index.html`, `chart.umd.min.js`, `manifest.webmanifest`, icone e i tre file dati.
+## Schede
+
+- **TEMPERATURA** e **UMIDITÀ**: sensori interni (Living, Bathroom) e meteo esterno
+  (San Lazzaro). La temperatura è mostrata in gradi interi arrotondati per difetto
+  (come in Lare), l'umidità in punti percentuali.
+- **COMBINATO**: temperatura e umidità dello stesso sensore su doppio asse.
+- **METAR/TAF**: bollettino LIPE (Bologna) grezzo o tradotto al tocco.
+- **WEBCAM**: griglia delle webcam del Latemar ordinata per quota; il tab compare
+  solo se i JSON contengono il campo `webcam` con almeno una camera.
+- **CONSUMI**: diagramma di Sankey dei consumi dei dispositivi, con selettori per
+  condizionatore, deumidificatore, lampada e PC; disponibile in landscape o su desktop.
+
+La pagina è la stessa di `lare/web/index.html`, adattata a percorsi relativi
+(`./`), a titolo e messaggi della demo e al caricamento dei dati dai file statici
+`data-N.json` invece che da `/api/data`.
+
+## Dati
+
+Ogni file `data-N.json` ha la stessa struttura della risposta `/api/data` di Lare:
+
+- `sensors`: elenco sensori (`mac`, `name`, `color`, `points` come `[timestamp, temp, hum]`,
+  `latest`); il meteo esterno ha `external: true`.
+- `days`, `generated`, `schedule_minutes`.
+- `metar`: `station`, `name`, `metar`, `taf`, `updated`.
+- `webcam`: `{ "cameras": [{ "name", "altitude", "url", "link" }] }`, ordinate dalla
+  quota più alta alla più bassa. Senza questo campo (o con `cameras` vuoto) il tab
+  WEBCAM resta nascosto. Le immagini restano sui server esterni (feratel): il
+  browser le scarica direttamente.
+
+File: `index.html`, `chart.umd.min.js`, `manifest.webmanifest`, `favicon.svg`,
+`icon-180.png`, `icon-192.png`, `icon-512.png`, `data-1.json`, `data-7.json`,
+`data-30.json`.
