@@ -15,10 +15,10 @@ METAR/TAF, webcam e consumi.
   (come in Lare), l'umidità in punti percentuali.
   Solo nella scheda **TEMPERATURA** cade una neve interattiva (powder-snow): all'avvio
   non c'è neve, poi i fiocchi si posano sulla linea grigia appena sopra gli orari e il
-  manto cresce fino a poter coprire il grafico; si può spingere, raccogliere in palline
-  senza limite di dimensione e impilare. Passando a un'altra scheda la neve viene
-  sospesa e nascosta; con `prefers-reduced-motion` non cade nessun fiocco (resta solo
-  la neve posata). Preset, crescita e limiti sono nelle costanti `SNOW_*` in `index.html`.
+  manto cresce lentamente fino a circa metà grafico; si può spingere, raccogliere in
+  palline e impilare. Passando a un'altra scheda la neve viene sospesa e nascosta;
+  con `prefers-reduced-motion` non cade nessun fiocco (resta solo la neve posata).
+  Preset e tetto del manto sono nelle costanti `SNOW_*` in `index.html`.
 - **COMBINATO**: temperatura e umidità dello stesso sensore su doppio asse.
 - **METAR/TAF**: bollettino LIPE (Bologna) grezzo o tradotto al tocco.
 - **WEBCAM**: griglia delle webcam del Latemar ordinata per quota; il tab compare
@@ -35,29 +35,31 @@ La pagina è la stessa di `lare/web/index.html`, adattata a percorsi relativi
 `powder-snow.global.js` è il bundle globale di
 [koren850/powder-snow](https://github.com/koren850/powder-snow) (v0.1.0, licenza MIT,
 copia in `LICENSE-powder-snow`), compilato dal sorgente perché non è pubblicato su npm.
-La neve vive nel palco `#snow-stage`, che contiene `#chart-wrap` più una fascia libera
-ai lati della barra (18 px su mobile, 28 px su desktop) senza allargare il grafico, e
-usa come appoggio `#snow-ledge`, un elemento invisibile allineato a `chartArea.bottom`
-del grafico (aggiornato dal plugin Chart.js `snowLedge`). `#snow-ledge` è rientrato di
-6 px per lato quanto il bordo libero del campo neve di powder-snow: il manto finisce
-esattamente ai bordi della barra e neve e palline che superano il bordo cadono nella
-fascia laterale. `ground: false` evita che si accumuli sul fondo, sopra gli orari.
+La neve vive nella zona `#snow-zone`, che contiene `#chart-wrap` più una fascia
+libera ai lati della barra (18 px su mobile, 36 px su desktop) senza allargare il
+grafico. Dentro c'è `#snow-stage`, allargato di 48 px per lato oltre la zona visibile
+e ritagliato da `overflow: hidden` e dal `clip-path` del canvas: quello spazio serve
+solo a dare respiro fisico alle palline che cadono, così non restano incastrate contro
+il bordo del target. `#snow-ledge` è l'appoggio invisibile largo quanto `chartArea` e
+allineato a `chartArea.bottom`; `#snow-floor` è un solido invisibile sotto la barra,
+sempre largo quanto `chartArea`, che impedisce a neve e palline di attraversarla.
+Il plugin Chart.js `snowLedge` aggiorna posizione e ritaglio a ogni render. Il canvas
+della neve è ritagliato sotto la barra nella colonna del grafico: non cade nulla sopra
+gli orari o più in basso, mentre ai lati della barra neve e palline possono cadere
+nella fascia laterale. `ground: false` evita che si accumuli sul fondo.
 
 Costanti in `index.html`:
 
 - `SNOW_START_DEPTH = 0`: si parte da zero (primi accumuli dopo ~15 s).
-- `SNOW_GROWTH = 2`, `SNOW_STEEPNESS = 8`, `SNOW_SURFACE_DEPTH = 8`: il manto cresce
-  in fretta e può arrivare fino a ~680 px, coprendo tutto il grafico in pochi minuti
-  (senza la pendenza maggiore la neve scivolerebbe via prima, fermandosi a un mucchio
-  basso).
-- `SNOW_MAX_RADIUS = 2000`: nessun tetto pratico alla dimensione delle palle; il
-  limite reale è la neve disponibile.
+- `SNOW_SURFACE_DEPTH = 3`: il tetto massimo vanilla (`85 × 3 ≈ 255 px` teorici);
+  sul grafico desktop il manto si ferma poco sotto metà area (~185 px).
+- Crescita, pendenza e dimensione massima delle palle restano i default vanilla di
+  powder-snow (`growth: 1×`, `steepness: 1×`, `maxRadius: 32 px`): niente override.
 
 `powder-snow.patch` è il diff locale sul sorgente upstream (commit `342b8a8`): corregge
-le vecchie braccia/faccia che restavano quando un pupazzo passa da 2 a 3 palle (ora
-sfumano anche se il giunto inferiore tiene), alza i massimi di `maxRadius` (60 → 2000),
-`surfaceDepth` (3 → 10) e `steepness` (4 → 12), con test di regressione. Per ricostruire
-il bundle: applicare la patch al sorgente, `npm install`,
+solo le vecchie braccia/faccia che restavano quando un pupazzo passa da 2 a 3 palle
+(ora sfumano anche se il giunto inferiore tiene), con test di regressione. Per
+ricostruire il bundle: applicare la patch al sorgente, `npm install`,
 `npm run build --workspace powder-snow` (Node 22) e copiare
 `packages/powder-snow/dist/powder-snow.global.js` qui.
 
