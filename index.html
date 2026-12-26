@@ -91,12 +91,21 @@
   .legend[hidden]{display:none}
   .litem{display:flex;align-items:center;gap:4px;font-size:10px;color:#8e8e93;flex:none}
   .litem i{width:10px;height:2px;border-radius:1px;display:block}
-  .canvas{position:relative;flex:1;min-height:170px}
+  /* Palco della neve: lascia una fascia libera ai lati della barra senza allargare il grafico. */
+  .snow-stage{
+    --snow-gutter:18px;
+    position:relative;flex:1;min-width:0;min-height:170px;
+    display:flex;flex-direction:column;
+    margin:0 calc(-1 * var(--snow-gutter));padding:0 var(--snow-gutter);
+  }
+  .snow-stage[hidden]{display:none}
+  .canvas{position:relative;flex:1;min-height:0;min-width:0}
   .canvas[hidden]{display:none}
   .canvas canvas{position:absolute;inset:0;width:100%;height:100%}
-  /* Appoggio invisibile per la neve: coincide con la gridline sopra gli orari. */
+  /* Appoggio invisibile per la neve: coincide con la gridline sopra gli orari e rientra
+     di quanto il campo neve sborda, così il manto finisce ai bordi della barra. */
   .snow-ledge{position:absolute;left:0;top:0;width:0;height:1px;pointer-events:none}
-  #chart-wrap.snow-off canvas[data-powder-snow]{display:none!important}
+  #snow-stage.snow-off canvas[data-powder-snow]{display:none!important}
   .metar{
     flex:1;min-height:170px;overflow-y:auto;-webkit-overflow-scrolling:touch;
     padding:6px 2px 4px;
@@ -258,7 +267,7 @@
     body{padding-top:calc(env(safe-area-inset-top) + 12px)}
     .srow{padding:11px 0 10px}
     .t{font-size:36px}
-    .canvas{min-height:140px}
+    .snow-stage{min-height:140px}
   }
   @media (hover:hover) and (pointer:fine){
     .name:hover{opacity:.75}
@@ -287,6 +296,7 @@
     header{grid-area:header;margin-bottom:16px}
     #rows{grid-area:rows;min-height:0;overflow-y:auto;padding-right:20px;border-right:1px solid #1d1d20}
     .charts{grid-area:charts;margin-top:0;padding-top:0;min-height:0}
+    .snow-stage{--snow-gutter:28px}
     .cgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
     .srow{padding:18px 0 17px}
     .t{font-size:46px}
@@ -320,12 +330,14 @@
     <button data-metric="consumi" aria-pressed="false">CONSUMI</button>
   </div>
   <div class="legend" id="legend" hidden></div>
-  <div class="canvas" id="chart-wrap">
-    <canvas id="chart"></canvas>
-    <div class="snow-ledge" id="snow-ledge" aria-hidden="true"></div>
-    <div class="empty" id="empty" hidden>
-      <strong>Nessuna lettura</strong>
-      <span id="empty-text">Demo statica con dati di esempio.</span>
+  <div class="snow-stage" id="snow-stage">
+    <div class="canvas" id="chart-wrap">
+      <canvas id="chart"></canvas>
+      <div class="snow-ledge" id="snow-ledge" aria-hidden="true"></div>
+      <div class="empty" id="empty" hidden>
+        <strong>Nessuna lettura</strong>
+        <span id="empty-text">Demo statica con dati di esempio.</span>
+      </div>
     </div>
   </div>
   <div class="metar" id="metar" hidden>
@@ -1173,7 +1185,9 @@ function syncView() {
   const isMetar = state.view === "metar";
   const isCams = state.view === "webcam";
   const isConsumi = state.view === "consumi";
-  document.getElementById("chart-wrap").hidden = isMetar || isCams || isConsumi;
+  const hidden = isMetar || isCams || isConsumi;
+  document.getElementById("snow-stage").hidden = hidden;
+  document.getElementById("chart-wrap").hidden = hidden;
   document.getElementById("metar").hidden = !isMetar;
   document.getElementById("cams").hidden = !isCams;
   document.getElementById("consumi").hidden = !isConsumi;
@@ -1616,16 +1630,21 @@ function render(payload) {
 // ci si posa sopra grazie a un appoggio invisibile allineato a chartArea.bottom.
 // Solo la scheda TEMPERATURA mostra la neve; le altre viste la mettono in pausa.
 const SNOW_PRESET = "claude-style";
-const SNOW_START_DEPTH = 12; // px di neve già posati all'avvio
+const SNOW_START_DEPTH = 0; // px di neve già posati all'avvio: si parte da zero
+const SNOW_GROWTH = 2; // × velocità di accumulo
+const SNOW_STEEPNESS = 8; // × pendenza trattenuta: lascia crescere il manto fino a coprire il grafico
+const SNOW_SURFACE_DEPTH = 8; // × tetto del manto (~680 px): col tempo copre tutto il grafico
+const SNOW_MAX_RADIUS = 2000; // px: nessun tetto pratico alla crescita delle palle
+const SNOW_LEDGE_INSET = 6; // px per lato: il campo neve sborda di 6 px, così finisce ai bordi della barra
 const snowLedgeEl = document.getElementById("snow-ledge");
 let snow = null;
 
 function placeSnowLedge(chart) {
   const area = chart && chart.chartArea;
   if (!area) return;
-  snowLedgeEl.style.left = area.left + "px";
+  snowLedgeEl.style.left = area.left + SNOW_LEDGE_INSET + "px";
   snowLedgeEl.style.top = Math.round(area.bottom) - 1 + "px";
-  snowLedgeEl.style.width = Math.max(0, area.right - area.left) + "px";
+  snowLedgeEl.style.width = Math.max(0, area.right - area.left - 2 * SNOW_LEDGE_INSET) + "px";
 }
 
 const snowLedgePlugin = {
@@ -1639,17 +1658,23 @@ function initSnow() {
   if (!window.PowderSnow) return;
   placeSnowLedge(state.chart);
   snow = window.PowderSnow.createSnow({
-    target: document.getElementById("chart-wrap"),
+    target: document.getElementById("snow-stage"),
     surfaces: snowLedgeEl,
     ground: false,
     preset: SNOW_PRESET,
-    settings: { startDepth: SNOW_START_DEPTH },
+    settings: {
+      startDepth: SNOW_START_DEPTH,
+      growth: SNOW_GROWTH,
+      steepness: SNOW_STEEPNESS,
+      surfaceDepth: SNOW_SURFACE_DEPTH,
+      maxRadius: SNOW_MAX_RADIUS,
+    },
   });
 }
 
 function syncSnow() {
   const active = state.view === "chart" && state.metric === "temp";
-  document.getElementById("chart-wrap").classList.toggle("snow-off", !active);
+  document.getElementById("snow-stage").classList.toggle("snow-off", !active);
   if (!snow) return;
   if (active) snow.resume();
   else snow.pause();
